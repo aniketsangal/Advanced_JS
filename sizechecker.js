@@ -1,10 +1,21 @@
 import fs from "fs/promises";
 
 const BYTES_PER_KB = 1024;
+const BYTES_PER_MB = BYTES_PER_KB * 1024;
 const MAX_SIZE_KB = 120;
 
 function bytesToKB(bytes) {
     return bytes / BYTES_PER_KB;
+}
+
+function formatFileSize(bytes) {
+    if (bytes >= BYTES_PER_MB) {
+        return `${(bytes / BYTES_PER_MB).toFixed(2)} MB`;
+    }
+    if (bytes >= BYTES_PER_KB) {
+        return `${bytesToKB(bytes).toFixed(2)} KB`;
+    }
+    return `${bytes} B`;
 }
 
 function handleStatError(err, filename) {
@@ -35,7 +46,8 @@ async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
         }
         const sizeKB = bytesToKB(stats.size);
         const accepted = sizeKB <= maxSizeKB;
-        console.log(`${sizeKB.toFixed(2)} KB`);
+        const formattedSize = formatFileSize(stats.size);
+        console.log(`Size: ${formattedSize}`);
         console.log(
             accepted
                 ? `File accepted (within ${maxSizeKB} KB limit).`
@@ -45,6 +57,7 @@ async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
             filename,
             sizeBytes: stats.size,
             sizeKB,
+            formattedSize,
             maxSizeKB,
             accepted,
         };
