@@ -1,4 +1,4 @@
-const fs = require("fs");
+import fs from "fs";
 
 function fileChecker(filename) {
     fs.stat(filename, (err, stats) => {
