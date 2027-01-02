@@ -7,6 +7,16 @@ function bytesToKB(bytes) {
     return bytes / BYTES_PER_KB;
 }
 
+function handleStatError(err, filename) {
+    if (err.code === "ENOENT") {
+        console.error(`Error: File "${filename}" not found.`);
+    } else if (err.code === "EACCES") {
+        console.error(`Error: Permission denied for "${filename}".`);
+    } else {
+        console.error(`Error reading "${filename}": ${err.message}`);
+    }
+}
+
 function fileChecker(filename) {
     if (typeof filename !== "string" || filename.trim() === "") {
         console.error("Error: filename must be a non-empty string.");
@@ -15,7 +25,7 @@ function fileChecker(filename) {
 
     fs.stat(filename, (err, stats) => {
         if (err) {
-            console.log(err);
+            handleStatError(err, filename);
             return;
         }
         if (!stats.isFile()) {
