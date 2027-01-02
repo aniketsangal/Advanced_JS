@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs from "fs/promises";
 
 const BYTES_PER_KB = 1024;
 const MAX_SIZE_KB = 120;
@@ -17,7 +17,7 @@ function handleStatError(err, filename) {
     }
 }
 
-function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
+async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     if (typeof filename !== "string" || filename.trim() === "") {
         console.error("Error: filename must be a non-empty string.");
         return;
@@ -27,11 +27,8 @@ function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
         return;
     }
 
-    fs.stat(filename, (err, stats) => {
-        if (err) {
-            handleStatError(err, filename);
-            return;
-        }
+    try {
+        const stats = await fs.stat(filename);
         if (!stats.isFile()) {
             console.error(`Error: "${filename}" is not a regular file.`);
             return;
@@ -43,7 +40,9 @@ function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
         } else {
             console.log(`File accepted (within ${maxSizeKB} KB limit).`);
         }
-    });
+    } catch (err) {
+        handleStatError(err, filename);
+    }
 }
 
-fileChecker("notes.txt");
+await fileChecker("notes.txt");
