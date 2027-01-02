@@ -18,6 +18,10 @@ function fileChecker(filename) {
             console.log(err);
             return;
         }
+        if (!stats.isFile()) {
+            console.error(`Error: "${filename}" is not a regular file.`);
+            return;
+        }
         const sizeKB = bytesToKB(stats.size);
         console.log(`${sizeKB.toFixed(2)} KB`);
         if (sizeKB > MAX_SIZE_KB) {
