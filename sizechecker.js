@@ -4,6 +4,7 @@ import path from "path";
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * 1024;
 const MAX_SIZE_KB = 120;
+const DEFAULT_FILENAME = "notes.txt";
 
 function bytesToKB(bytes) {
     return bytes / BYTES_PER_KB;
@@ -75,4 +76,8 @@ async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     }
 }
 
-await fileChecker("notes.txt");
+const [, , targetArg, maxSizeArg] = process.argv;
+const targetFile = targetArg || DEFAULT_FILENAME;
+const maxSizeKB = maxSizeArg !== undefined ? Number(maxSizeArg) : MAX_SIZE_KB;
+
+await fileChecker(targetFile, maxSizeKB);
