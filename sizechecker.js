@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import path from "path";
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * 1024;
@@ -38,31 +39,38 @@ async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
         return null;
     }
 
+    const resolvedPath = path.resolve(filename);
+
     try {
-        const stats = await fs.stat(filename);
+        const stats = await fs.stat(resolvedPath);
         if (!stats.isFile()) {
-            console.error(`Error: "${filename}" is not a regular file.`);
+            console.error(`Error: "${resolvedPath}" is not a regular file.`);
             return null;
         }
         const sizeKB = bytesToKB(stats.size);
         const accepted = sizeKB <= maxSizeKB;
         const formattedSize = formatFileSize(stats.size);
+        const lastModified = stats.mtime.toISOString();
+
+        console.log(`File: ${resolvedPath}`);
         console.log(`Size: ${formattedSize}`);
+        console.log(`Last Modified: ${lastModified}`);
         console.log(
             accepted
                 ? `File accepted (within ${maxSizeKB} KB limit).`
                 : `File exceeds limit of ${maxSizeKB} KB.`
         );
         return {
-            filename,
+            filename: resolvedPath,
             sizeBytes: stats.size,
             sizeKB,
             formattedSize,
+            lastModified,
             maxSizeKB,
             accepted,
         };
     } catch (err) {
-        handleStatError(err, filename);
+        handleStatError(err, resolvedPath);
         return null;
     }
 }
