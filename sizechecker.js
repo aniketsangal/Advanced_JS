@@ -1,6 +1,11 @@
 import fs from "fs";
 
+const BYTES_PER_KB = 1024;
 const MAX_SIZE_KB = 120;
+
+function bytesToKB(bytes) {
+    return bytes / BYTES_PER_KB;
+}
 
 function fileChecker(filename) {
     fs.stat(filename, (err, stats) => {
@@ -8,7 +13,7 @@ function fileChecker(filename) {
             console.log(err);
             return;
         }
-        const sizeKB = stats.size / 1024;
+        const sizeKB = bytesToKB(stats.size);
         console.log(sizeKB, "KB\n");
         if (sizeKB > MAX_SIZE_KB) {
             console.log(`File Greater than ${MAX_SIZE_KB}KB`);
