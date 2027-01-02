@@ -1,16 +1,27 @@
 import fs from "fs/promises";
 import path from "path";
+import { fileURLToPath } from "url";
 
-const BYTES_PER_KB = 1024;
-const BYTES_PER_MB = BYTES_PER_KB * 1024;
-const MAX_SIZE_KB = 120;
+export const BYTES_PER_KB = 1024;
+export const BYTES_PER_MB = BYTES_PER_KB * 1024;
+export const MAX_SIZE_KB = 120;
 const DEFAULT_FILENAME = "notes.txt";
 
-function bytesToKB(bytes) {
+/**
+ * Convert a byte count into kilobytes.
+ * @param {number} bytes
+ * @returns {number}
+ */
+export function bytesToKB(bytes) {
     return bytes / BYTES_PER_KB;
 }
 
-function formatFileSize(bytes) {
+/**
+ * Format a byte count into a human-readable string (B, KB, or MB).
+ * @param {number} bytes
+ * @returns {string}
+ */
+export function formatFileSize(bytes) {
     if (bytes >= BYTES_PER_MB) {
         return `${(bytes / BYTES_PER_MB).toFixed(2)} MB`;
     }
@@ -30,7 +41,21 @@ function handleStatError(err, filename) {
     }
 }
 
-async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
+/**
+ * Check whether a file exists, is a regular file, and stays within maxSizeKB.
+ * @param {string} filename
+ * @param {number} [maxSizeKB=MAX_SIZE_KB]
+ * @returns {Promise<{
+ *   filename: string,
+ *   sizeBytes: number,
+ *   sizeKB: number,
+ *   formattedSize: string,
+ *   lastModified: string,
+ *   maxSizeKB: number,
+ *   accepted: boolean
+ * } | null>}
+ */
+export async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     if (typeof filename !== "string" || filename.trim() === "") {
         console.error("Error: filename must be a non-empty string.");
         return null;
@@ -76,8 +101,13 @@ async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     }
 }
 
-const [, , targetArg, maxSizeArg] = process.argv;
-const targetFile = targetArg || DEFAULT_FILENAME;
-const maxSizeKB = maxSizeArg !== undefined ? Number(maxSizeArg) : MAX_SIZE_KB;
+const isDirectRun =
+    process.argv[1] &&
+    path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
-await fileChecker(targetFile, maxSizeKB);
+if (isDirectRun) {
+    const [, , targetArg, maxSizeArg] = process.argv;
+    const targetFile = targetArg || DEFAULT_FILENAME;
+    const maxSizeKB = maxSizeArg !== undefined ? Number(maxSizeArg) : MAX_SIZE_KB;
+    await fileChecker(targetFile, maxSizeKB);
+}
