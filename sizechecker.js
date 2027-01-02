@@ -20,28 +20,37 @@ function handleStatError(err, filename) {
 async function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     if (typeof filename !== "string" || filename.trim() === "") {
         console.error("Error: filename must be a non-empty string.");
-        return;
+        return null;
     }
     if (!Number.isFinite(maxSizeKB) || maxSizeKB <= 0) {
         console.error("Error: maxSizeKB must be a positive number.");
-        return;
+        return null;
     }
 
     try {
         const stats = await fs.stat(filename);
         if (!stats.isFile()) {
             console.error(`Error: "${filename}" is not a regular file.`);
-            return;
+            return null;
         }
         const sizeKB = bytesToKB(stats.size);
+        const accepted = sizeKB <= maxSizeKB;
         console.log(`${sizeKB.toFixed(2)} KB`);
-        if (sizeKB > maxSizeKB) {
-            console.log(`File exceeds limit of ${maxSizeKB} KB.`);
-        } else {
-            console.log(`File accepted (within ${maxSizeKB} KB limit).`);
-        }
+        console.log(
+            accepted
+                ? `File accepted (within ${maxSizeKB} KB limit).`
+                : `File exceeds limit of ${maxSizeKB} KB.`
+        );
+        return {
+            filename,
+            sizeBytes: stats.size,
+            sizeKB,
+            maxSizeKB,
+            accepted,
+        };
     } catch (err) {
         handleStatError(err, filename);
+        return null;
     }
 }
 
