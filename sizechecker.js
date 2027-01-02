@@ -17,9 +17,13 @@ function handleStatError(err, filename) {
     }
 }
 
-function fileChecker(filename) {
+function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
     if (typeof filename !== "string" || filename.trim() === "") {
         console.error("Error: filename must be a non-empty string.");
+        return;
+    }
+    if (!Number.isFinite(maxSizeKB) || maxSizeKB <= 0) {
+        console.error("Error: maxSizeKB must be a positive number.");
         return;
     }
 
@@ -34,10 +38,10 @@ function fileChecker(filename) {
         }
         const sizeKB = bytesToKB(stats.size);
         console.log(`${sizeKB.toFixed(2)} KB`);
-        if (sizeKB > MAX_SIZE_KB) {
-            console.log(`File Greater than ${MAX_SIZE_KB}KB`);
+        if (sizeKB > maxSizeKB) {
+            console.log(`File Greater than ${maxSizeKB}KB`);
         } else {
-            console.log(`File accepted less than ${MAX_SIZE_KB}KB`);
+            console.log(`File accepted less than ${maxSizeKB}KB`);
         }
     });
 }
