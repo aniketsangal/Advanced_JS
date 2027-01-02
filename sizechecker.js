@@ -14,7 +14,7 @@ function fileChecker(filename) {
             return;
         }
         const sizeKB = bytesToKB(stats.size);
-        console.log(sizeKB, "KB\n");
+        console.log(`${sizeKB.toFixed(2)} KB`);
         if (sizeKB > MAX_SIZE_KB) {
             console.log(`File Greater than ${MAX_SIZE_KB}KB`);
         } else {
