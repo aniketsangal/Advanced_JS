@@ -8,6 +8,11 @@ function bytesToKB(bytes) {
 }
 
 function fileChecker(filename) {
+    if (typeof filename !== "string" || filename.trim() === "") {
+        console.error("Error: filename must be a non-empty string.");
+        return;
+    }
+
     fs.stat(filename, (err, stats) => {
         if (err) {
             console.log(err);
