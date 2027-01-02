@@ -39,9 +39,9 @@ function fileChecker(filename, maxSizeKB = MAX_SIZE_KB) {
         const sizeKB = bytesToKB(stats.size);
         console.log(`${sizeKB.toFixed(2)} KB`);
         if (sizeKB > maxSizeKB) {
-            console.log(`File Greater than ${maxSizeKB}KB`);
+            console.log(`File exceeds limit of ${maxSizeKB} KB.`);
         } else {
-            console.log(`File accepted less than ${maxSizeKB}KB`);
+            console.log(`File accepted (within ${maxSizeKB} KB limit).`);
         }
     });
 }
